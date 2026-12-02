@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Switch 1 Secret Lab & Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; padding: 20px; color: white;
+      background: linear-gradient(-45deg, #090d16, #1e1b4b, #311042, #0f172a);
+      background-size: 400% 400%; animation: bg 12s ease infinite;
+    }
+    @keyframes bg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .wrap { display: flex; gap: 20px; max-width: 1120px; margin: 0 auto; flex-wrap: wrap; align-items: flex-start; }
+    .card {
+      flex: 1; min-width: 360px; padding: 22px; border-radius: 20px;
+      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+    h1, h2 { margin: 0 0 10px; background: linear-gradient(90deg, #38bdf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    h3 { margin: 14px 0 8px; font-size: 15px; color: #38bdf8; }
+    button {
+      padding: 10px 12px; font-size: 13px; font-weight: bold; color: white; border: none;
+      border-radius: 10px; cursor: pointer; background: #1e293b; border: 1px solid #334155;
+    }
+    button:hover { filter: brightness(1.15); }
+    .btn-main { width: 100%; padding: 13px; font-size: 15px; background: linear-gradient(90deg, #06b6d4, #3b82f6); border: none; }
+    .btn-pink { width: 100%; padding: 12px; font-size: 14px; background: linear-gradient(90deg, #ec4899, #8b5cf6); border: none; margin-top: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .picker-item { background: #1e293b; padding: 8px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tabs button { flex: 1; }
+    .tabs button.active { background: linear-gradient(90deg, #ec4899, #8b5cf6); border: none; }
+    canvas { background: #090d16; border: 3px solid #38bdf8; border-radius: 14px; display: block; margin: 0 auto; }
+    a.back { display: inline-block; color: #94a3b8; text-decoration: none; font-size: 13px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LEFT: COLOR STUDIO + SECRET LAB -->
+    <div class="card">
+      <a class="back" href="index.html">← Back to Hub</a>
+      <h1>Switch 1 Secret Lab</h1>
+      <button id="connectBtn" class="btn-main">Connect Switch 1 Controller</button>
+      <p id="status" style="color:#38bdf8;font-size:13px;margin:10px 0;"></p>
+
+      <div id="editor" style="display:none;">
+        <h3>🎨 Custom On-Screen Colors</h3>
+        <div class="grid2">
+          <div class="picker-item"><span>Body</span><input type="color" id="bodyCol" value="#0AB9E6"></div>
+          <div class="picker-item"><span>Buttons</span><input type="color" id="btnCol" value="#1E1E1E"></div>
+          <div class="picker-item"><span>Left Grip</span><input type="color" id="lGripCol" value="#0AB9E6"></div>
+          <div class="picker-item"><span>Right Grip</span><input type="color" id="rGripCol" value="#0AB9E6"></div>
+        </div>
+        <button id="writeBtn" class="btn-pink">Save Colors to Controller</button>
+
+        <h3>🔵 Secret Blue Home Ring (Right / Pro)</h3>
+        <div class="grid2">
+          <button onclick="setHomeLed('solid')" style="background:#1d4ed8;">Solid Blue</button>
+          <button onclick="setHomeLed('pulse')" style="background:#2563eb;">Heartbeat Pulse</button>
+          <button onclick="setHomeLed('strobe')" style="background:#3b82f6;">Fast Strobe</button>
+          <button onclick="setHomeLed('off')">Turn Ring Off</button>
+        </div>
+
+        <h3>🎵 HD Rumble Music &amp; Sound FX</h3>
+        <div class="grid2">
+          <button onclick="playSong('coin')" style="background:#b45309;">🪙 Mario Coin</button>
+          <button onclick="playSong('zelda')" style="background:#047857;">🗡️ Secret Chime</button>
+          <button onclick="playSong('scale')" style="background:#6d28d9;">🎹 Play Scale</button>
+          <button onclick="stopRumble()">Stop Rumble</button>
+        </div>
+
+        <h3>💚 Player LED Light Show</h3>
+        <div class="grid2">
+          <button onclick="ledWave()">✨ Scanner Wave</button>
+          <button onclick="sendSubcmd(0x30, [0x01])">Reset 1 Dot</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: 3-GAME ARCADE + MOTION TILT MODE -->
+    <div class="card" style="text-align:center;">
+      <h2>🎮 Switch 1 Arcade</h2>
+      <div class="tabs">
+        <button id="tab0" class="active" onclick="selectGame(0)">🚀 Gem Rush</button>
+        <button id="tab1" onclick="selectGame(1)">🧱 Brick Breaker</button>
+        <button id="tab2" onclick="selectGame(2)">🐍 Cyber Snake</button>
+      </div>
+      <button id="tiltBtn" onclick="toggleTilt()" style="width:100%;margin-bottom:10px;background:#334155;">Control Mode: 🕹️ Thumbstick (Click for Motion Tilt)</button>
+      <p id="gameHud" style="font-weight:bold;color:#facc15;min-height:22px;margin:4px 0 8px;">Connect controller &amp; press Start!</p>
+      <canvas id="gameCanvas" width="360" height="360"></canvas>
+      <button id="startBtn" class="btn-main" style="margin-top:12px;background:linear-gradient(90deg,#10b981,#059669);">Start Selected Game</button>
+      <div id="resultBox" style="display:none;margin-top:12px;padding:12px;background:#1e293b;border-radius:10px;text-align:left;"></div>
+    </div>
+  </div>
+  <script src="sw1.js"></script>
+  <script src="arcade.js"></script>
+</body>
+</html>

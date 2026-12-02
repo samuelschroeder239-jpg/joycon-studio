@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Switch 2 Light Checker & Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px; color: white;
+      background: linear-gradient(-45deg, #090d16, #0f172a, #1e293b, #0c4a6e);
+      background-size: 400% 400%; animation: bg 12s ease infinite;
+    }
+    @keyframes bg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .wrap { display: flex; gap: 24px; max-width: 1050px; margin: 0 auto; flex-wrap: wrap; align-items: flex-start; }
+    .card {
+      flex: 1; min-width: 360px; padding: 24px; border-radius: 20px;
+      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+    h1, h2 { margin-top: 0; background: linear-gradient(90deg, #38bdf8, #4ade80); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    button {
+      padding: 11px 14px; font-size: 14px; font-weight: bold; color: white; border: none;
+      border-radius: 10px; cursor: pointer; background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 9px; font-size: 13px; background: #1e293b; border: 1px solid #334155; }
+    .tabs button.active { background: linear-gradient(90deg, #10b981, #059669); border: none; }
+    .led-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    canvas { background: #090d16; border: 3px solid #38bdf8; border-radius: 14px; display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Switch 2 Light &amp; Joy-Con Checker</h1>
+      <button id="connectBtn" style="width:100%;font-size:16px;">Connect Joy-Con 2</button>
+      <div id="swatches" style="display:flex;gap:12px;margin:18px 0;"></div>
+      <div id="controls" style="display:none;">
+        <h3>Player Lights</h3>
+        <div class="led-grid">
+          <button onclick="setLed(1)">Player 1 (1 Dot)</button>
+          <button onclick="setLed(3)">Player 2 (2 Dots)</button>
+          <button onclick="setLed(7)">Player 3 (3 Dots)</button>
+          <button onclick="setLed(15)">Player 4 (4 Dots)</button>
+          <button onclick="setLed(0)" style="grid-column:span 2;background:#334155;">Turn All Lights Off</button>
+        </div>
+      </div>
+      <p id="status" style="color:#38bdf8;margin-top:14px;"></p>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <h2>🎮 Switch 2 Arcade (3 Games)</h2>
+      <div class="tabs">
+        <button id="tab0" class="active" onclick="selectGame(0)">🚀 Gem Rush</button>
+        <button id="tab1" onclick="selectGame(1)">🧱 Brick Breaker</button>
+        <button id="tab2" onclick="selectGame(2)">🐍 Cyber Snake</button>
+      </div>
+      <p id="gameHud" style="font-weight:bold;color:#facc15;min-height:22px;">Connect Joy-Con 2 & press Start!</p>
+      <canvas id="gameCanvas" width="360" height="360"></canvas>
+      <button id="startBtn" style="margin-top:12px;width:100%;font-size:16px;background:linear-gradient(90deg,#10b981,#059669);">Start Selected Game</button>
+      <div id="resultBox" style="display:none;margin-top:12px;padding:12px;background:#1e293b;border-radius:10px;text-align:left;"></div>
+    </div>
+  </div>
+  <script src="sw2.js"></script>
+  <script src="arcade.js"></script>
+</body>
+</html>
